@@ -797,9 +797,9 @@ matters again from a threshold of `2` up.
 
 The earlier no-Godot handoff is historical. Adaptive has now run locally, and
 the player reported "used counter then hit until it died" without changing
-timing because of learning. That run did not pass the behavioral gate. A later
-session at threshold `1`, the value that now ships, did pass it, for one player
-in one session (findings item 8). The source-confirmed terminal-input repair
+timing because of learning. That run did not pass the behavioral gate. The
+threshold-1 session passed the behavior half of the gate and left the read
+half open; see findings item 8. The source-confirmed terminal-input repair
 and deterministic Godot 4.7 results are recorded in findings item 7. Automated
 checks establish mechanics, not whether the player notices the response or
 chooses a new timing.
