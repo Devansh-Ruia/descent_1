@@ -733,7 +733,8 @@ This is the question Phase 4 exists to answer, and Adaptive is the only trait
 that can answer it. Set `enemy_constraint` to `"adaptive"`, press **R**, and play
 several fights without reading the signature table above first. The mechanism is
 meant to be inferable from play: you swing somewhere, it works once, then it
-stops working, and the enemy lifts off the floor just before it stops.
+stops working, and in a living fight the enemy lifts off the floor just before
+it stops.
 
 Judge by hand:
 
