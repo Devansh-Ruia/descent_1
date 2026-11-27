@@ -200,6 +200,38 @@ func _test_memory_and_reset() -> void:
 	_check(game.seq_index == 0 and game.enemy_hp_left == game.enemy_hp, "R resets sequence and HP")
 
 
+func _test_two_bucket_cycle_adapts_both() -> void:
+	_fresh()
+	_press(KEY_R)
+	# R randomizes rng because tuning.json has no seed key; re-seed to keep the suite deterministic.
+	game.rng.seed = 20260917
+	_check(game.adaptive_threshold == 1 and game.adaptive_capacity == 2 and game.enemy_hp == 9, "shipped threshold, capacity and HP")
+	_check(game.adapt_active.is_empty() and game.adapt_weight == [0.0, 0.0, 0.0, 0.0] and not game.adapt_seen.has(true), "R leaves memory cold")
+	_check(game.state == S.IDLE, "cycle 1 starts in the guard beat")
+	_press(KEY_J)
+	_check(game.enemy_hp_left == 8 and game.adapt_seen[B.GUARD], "cold guard swing lands and samples GUARD")
+	_windup()
+	_counter()
+	_press(KEY_J)
+	_check(game.enemy_hp_left == 6 and game.adapt_seen == [true, false, true, false] and game.adapt_active.is_empty(), "cold recovery swing lands, samples AFTER, and activates nothing before the boundary")
+	game._process(game.RECOVERY_TIME - game.state_time + 0.001)
+	_check(game.state == S.ADAPT and game.adapt_active.has(B.GUARD) and game.adapt_active.has(B.AFTER) and game.adapt_active.size() == 2, "one boundary adapts both buckets")
+	game._process(game.ADAPT_POSE_TIME + 0.001)
+	_check(game.state == S.IDLE, "stance shift hands back to guard")
+	var hp: int = game.enemy_hp_left
+	_press(KEY_J)
+	_check(game.enemy_hp_left == hp and game.hit_flinch == 0.0, "adapted guard swing whiffs")
+	_check(game.result_text == "WHIFF" and game.player_recovery_left == game.player_attack_recovery, "guard whiff labels and still costs defense")
+	_windup()
+	_counter()
+	_check(game.state == S.RECOVERY and game.player_recovery_left == 0.0, "AFTER swing is eligible")
+	hp = game.enemy_hp_left
+	var label: String = game.result_text
+	_press(KEY_J)
+	_check(game.enemy_hp_left == hp and game.hit_flinch == 0.0, "adapted recovery swing whiffs")
+	_check(game.result_text == label and game.player_recovery_left == game.player_attack_recovery, "recovery whiff keeps the reveal and still costs defense")
+
+
 func _test_counter_windows_and_vengeful() -> void:
 	_fresh()
 	_windup()
@@ -291,6 +323,7 @@ func _run() -> void:
 		_test_terminal_inputs()
 		_test_sampling_and_rejection()
 		_test_memory_and_reset()
+		_test_two_bucket_cycle_adapts_both()
 		_test_counter_windows_and_vengeful()
 	if is_instance_valid(game):
 		game.free()
