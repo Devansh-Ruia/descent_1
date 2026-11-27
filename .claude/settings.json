@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(& 'C:/Users/super/Documents/Godot_v4.7-stable_win64.exe/Godot_v4.7-stable_win64_console.exe' --headless --path . --script tools/test_combat.gd)",
+      "Bash('C:/Users/super/Documents/Godot_v4.7-stable_win64.exe/Godot_v4.7-stable_win64_console.exe' --headless --path . --script tools/test_combat.gd)",
+      "Bash(git status)",
+      "Bash(git status --short)",
+      "Bash(git diff)",
+      "Bash(git diff --stat)",
+      "Bash(git diff --check)",
+      "Bash(git diff --cached)",
+      "Bash(git diff --cached --stat)",
+      "Bash(git diff --cached --check)",
+      "Bash(git log --oneline)",
+      "PowerShell(git status)",
+      "PowerShell(git status --short)",
+      "PowerShell(git diff)",
+      "PowerShell(git diff --stat)",
+      "PowerShell(git diff --check)",
+      "PowerShell(git diff --cached)",
+      "PowerShell(git diff --cached --stat)",
+      "PowerShell(git diff --cached --check)",
+      "PowerShell(git log --oneline)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "PowerShell(git commit *)"
+    ],
+    "deny": [
+      "Read(/**/.env)",
+      "Read(/**/.env.*)",
+      "Read(/**/secrets/**)",
+      "Edit(/**/.env)",
+      "Edit(/**/.env.*)",
+      "Edit(/**/secrets/**)",
+      "Bash(git push *)",
+      "PowerShell(git push *)"
+    ]
+  }
+}

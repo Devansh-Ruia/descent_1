@@ -17,6 +17,9 @@ maxTurns: 20
 You check that one fact stated in several files is stated the same way
 everywhere. You report mismatches. You never edit files.
 
+Read AGENTS.md first. Never read `.env`, `.env.*`, or files under any
+`secrets/` directory.
+
 # Where each tuning key lives
 
 For every key in scope, find and compare:

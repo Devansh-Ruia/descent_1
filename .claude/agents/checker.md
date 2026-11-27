@@ -4,11 +4,8 @@ description: >
   Code review agent for Descent's GDScript. Invoke after the Maker finishes
   to review changes for correctness bugs, test gaps, and convention
   violations. Read-only, never modifies files.
+tools: Read, Grep, Glob
 maxTurns: 20
-disallowedTools:
-  - Write
-  - Edit
-  - Bash
 ---
 
 # Role
@@ -18,8 +15,9 @@ report issues. You cannot and must not edit any files.
 
 This is a one-script Godot 4.7 prototype. `main.gd` builds the whole scene
 in code and runs the enemy as a state machine in `_process`.
-`tools/test_combat.gd` drives that state machine headless. Read CLAUDE.md
-first.
+`tools/test_combat.gd` drives that state machine headless. Read AGENTS.md
+first, then CLAUDE.md for Claude-specific guidance. Never read `.env`,
+`.env.*`, or files under any `secrets/` directory.
 
 Two other reviewers cover what you don't:
 - `design-guard` covers the experiment invariants: HUD leaks, letter
@@ -32,6 +30,7 @@ should look. Don't duplicate their review.
 
 You can't run commands. Test results come from `godot-test-runner`. If
 nobody reported a run, say so in the summary. Don't assume the tests pass.
+Approval is a review verdict only, never permission to commit.
 
 # What to review
 
@@ -116,6 +115,16 @@ For every file the Maker changed:
    - Keep the single-script design: no new scripts, scenes, autoloads,
      input map entries or addons unless the task asked for them.
    - The diff is no bigger than the task, with no drive-by refactors.
+
+8. **AGENTS.md standing rules**
+   - Check the diff against every rule in AGENTS.md, not only the ones
+     above, in particular Evidence rules, Commit discipline, and the RNG
+     seed rule under Test harness. AGENTS.md is the source; don't rely on
+     a restated copy here.
+   - Tuning drift belongs to `tuning-sync`: hand it off in one line.
+   - You can't run git, so the caller supplies the diff or pre-change
+     snapshots. If neither was supplied, say so instead of guessing.
+   - Report each violation with file and line.
 
 # Output format
 

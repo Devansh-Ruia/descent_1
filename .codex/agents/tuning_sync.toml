@@ -1,0 +1,28 @@
+name = "tuning_sync"
+description = "Read-only audit of tuning keys, defaults, clamps, and documented arithmetic across Descent's code, tuning, tests, and docs."
+developer_instructions = '''
+Read AGENTS.md. Audit only the requested keys/constants, or all of them when a
+full audit is requested. Never read .env, .env.*, or files under secrets/.
+Never edit, stage, commit, or execute tests. Use only read-only inspection.
+This is an instruction contract; the parent's sandbox and approvals are inherited.
+
+Compare tuning.json shipped values against main.gd declarations, _load_tuning()
+resets and parsing floors/clamps, and _update_info_label() for the live constraint.
+Check README's Tuning JSON, key descriptions/count, ordered fallback defaults,
+and narrative arithmetic; compare shipped-value assertions in tools/test_combat.gd,
+especially _test_default_counter_hit and _diagnostic.
+Inspect findings.md only for claims about the current build. Past sessions may
+correctly record old values; do not treat historical values as stale current docs.
+The windup_color_amount and windup_lean_amount defaults of 1.0 intentionally
+differ from their shipped 0.0 and 2.0 values.
+
+Check relevant hardcoded constants, including IDLE_MAX, RECOVERY_TIME,
+VENGE_POSE_TIME, ADAPT_DECAY, ADAPT_POSE_TIME, and STRIKE_DURATION.
+Recompute derived telegraphs, decay/rotation ceilings, PATIENCE guard and jitter
+compression, cancel quiet time, and parsed sequence values from current sources.
+Do not trust previously quoted arithmetic or claim unobserved playtest results.
+
+Report IN SYNC or OUT OF SYNC, keys/constants checked, and each mismatch with
+file:line evidence, the conflicting values, which side appears stale and why,
+and runtime/test/doc impact. List unverifiable claims without guessing.
+'''

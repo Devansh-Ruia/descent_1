@@ -7,3 +7,5 @@
 # not prototype source: screen captures + Claude runtime state
 *.mp4
 .claude/scheduled_tasks.lock
+.claude/settings.local.json
+CLAUDE.local.md

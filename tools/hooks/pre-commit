@@ -1,0 +1,75 @@
+#!/bin/sh
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# Use the same paths for the trigger and clean-tree checks. Autoload scripts and scenes may live
+# anywhere, so conservatively cover all GDScript and scene files as well as the entire add-on tree.
+# Git matches paths before quoting their names. Keep secret paths outside these queries.
+set -- project.godot tuning.json addons '*.gd' '*.tscn' '*.scn' \
+	':(glob,exclude)**/.env' ':(glob,exclude)**/.env.*' ':(glob,exclude)**/secrets/**'
+
+# Capture before matching so a git failure blocks instead of reading as "nothing watched is staged".
+# core.quotePath=false keeps non-ASCII names readable in block messages.
+if ! staged=$(git -c core.quotePath=false diff --cached --name-only --no-renames -- "$@"); then
+	echo "pre-commit: git diff --cached failed; commit blocked." >&2
+	exit 1
+fi
+[ -n "$staged" ] || exit 0
+
+# The suite runs on the working tree, not the index, so a pass only describes the commit when
+# the same selected paths have no unstaged or non-ignored untracked changes.
+# Fail closed rather than test a different tree.
+if ! unstaged=$(git -c core.quotePath=false diff --name-only --no-renames -- "$@"); then
+	echo "pre-commit: git diff failed; commit blocked." >&2
+	exit 1
+fi
+if ! untracked=$(git -c core.quotePath=false ls-files --others --exclude-standard -- "$@"); then
+	echo "pre-commit: git ls-files failed; commit blocked." >&2
+	exit 1
+fi
+if [ -n "$unstaged$untracked" ]; then
+	unstaged=$(printf '%s' "$unstaged" | tr '\n' ' ')
+	untracked=$(printf '%s' "$untracked" | tr '\n' ' ')
+	echo "pre-commit: watched files differ from the commit (unstaged: ${unstaged:-none}; untracked: ${untracked:-none}). Stage or stash them so the tested tree matches the commit; commit blocked." >&2
+	exit 1
+fi
+
+GODOT='C:/Users/super/Documents/Godot_v4.7-stable_win64.exe/Godot_v4.7-stable_win64_console.exe'
+if [ ! -f "$GODOT" ]; then
+	echo "pre-commit: Godot not found at $GODOT; cannot run the combat suite." >&2
+	exit 1
+fi
+
+out=$("$GODOT" --headless --path . --script tools/test_combat.gd 2>&1)
+status=$?
+printf '%s\n' "$out"
+
+# Startup _selftest_adaptive() assert failures print errors but leave the exit code at 0,
+# so also require a clean summary and no error lines. Strip CRs from Windows console output first.
+if [ "$status" -ne 0 ]; then
+	echo "pre-commit: combat suite failed (exit $status); commit blocked." >&2
+	exit 1
+fi
+
+if ! clean=$(printf '%s\n' "$out" | tr -d '\r'); then
+	echo "pre-commit: output normalization failed; commit blocked." >&2
+	exit 1
+fi
+
+if ! printf '%s\n' "$clean" | grep -Eq '^Combat regressions: [0-9]+ checks, 0 failures$'; then
+	echo "pre-commit: clean summary missing or summary check failed; commit blocked." >&2
+	exit 1
+fi
+
+if printf '%s\n' "$clean" | grep -Eq '^(SCRIPT )?ERROR:'; then
+	echo "pre-commit: Godot error output found; commit blocked." >&2
+	exit 1
+else
+	error_scan_status=$?
+	if [ "$error_scan_status" -ne 1 ]; then
+		echo "pre-commit: error scan failed (exit $error_scan_status); commit blocked." >&2
+		exit 1
+	fi
+fi
+
+echo "pre-commit: combat suite passed."
+exit 0
